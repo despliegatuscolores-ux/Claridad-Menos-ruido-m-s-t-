@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Claridad — Menos ruido, más tú</title>
+  <meta name="description" content="Sistema personal de claridad y alineación vital. 100% privado, sin servidor y sin ruido.">
+  <meta name="theme-color" content="#456758" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Claridad">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23456758'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23F7F5F0' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23F7F5F0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMES (Mediterranean Minimalist Editorial)
+       ========================================================================== */
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EEE6;
+      --border: #E6E0D4;
+      --text: #1E2522;
+      --text-muted: #5E6862;
+      --accent: #456758;
+      --accent-hover: #365245;
+      --accent-soft: rgba(69, 103, 88, 0.11);
+      --secondary: #B67855;
+      --secondary-soft: rgba(182, 120, 85, 0.12);
+      --ochre: #C49A52;
+      --ochre-soft: rgba(196, 154, 82, 0.15);
+      --danger: #B34D45;
+      --danger-soft: rgba(179, 77, 69, 0.1);
+      --shadow-sm: 0 2px 8px rgba(30, 37, 34, 0.04);
+      --shadow-md: 0 8px 24px rgba(30, 37, 34, 0.07);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --nav-height: 68px;
+      --sidebar-width: 248px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131816;
+      --surface: #1B221F;
+      --surface-soft: #222B27;
+      --border: #2B3530;
+      --text: #ECE9E2;
+      --text-muted: #9AA59F;
+      --accent: #7CA390;
+      --accent-hover: #8FB4A2;
+      --accent-soft: rgba(124, 163, 144, 0.15);
+      --secondary: #D49A79;
+      --secondary-soft: rgba(212, 154, 121, 0.14);
+      --ochre: #D9B36E;
+      --ochre-soft: rgba(217, 179, 110, 0.14);
+      --danger: #E07D75;
+      --danger-soft: rgba(224, 125, 117, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+
+    /* Accessibility focus */
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       LAYOUT (Mobile-first + Desktop Sidebar)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      display: none;
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 28px 18px 24px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 24px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-brand .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+    }
+
+    .mobile-brand .brand-name {
+      font-size: 19px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      height: 100%;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .bottom-nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      padding: 18px 16px calc(var(--nav-height) + 36px + env(safe-area-inset-bottom));
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .mobile-header, .bottom-nav { display: none; }
+      .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 40px 44px 64px;
+        max-width: 1040px;
+      }
+    }
+
+    /* View Switching */
+    .view {
+      display: none;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & COMMON COMPONENTS
+       ========================================================================== */
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      max-width: 620px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-family: var(--font-serif);
+      color: var(--text);
+    }
+
+    .card-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #131816;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid transparent;
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-solid { background: var(--accent-soft); color: var(--accent); }
+    .badge-context { background: var(--ochre-soft); color: #8A6826; }
+    [data-theme="dark"] .badge-context { color: var(--ochre); }
+    .badge-symbol { background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-neg { background: var(--danger-soft); color: var(--danger); }
+
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .pill-btn.active {
+      color: #131816;
+    }
+
+    /* Inputs */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.55;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .helper {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       SPECIFIC VIEWS
+       ========================================================================== */
+    /* Quote Card (Hoy) */
+    .principle-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-soft) 100%);
+      border-left: 4px solid var(--accent);
+    }
+
+    .principle-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2.8vw, 22px);
+      line-height: 1.4;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    /* Emergency State Chips */
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 10px;
+    }
+
+    .state-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .state-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      background: var(--surface);
+    }
+
+    .state-btn strong {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .state-btn span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Habits Checklist */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .layer-group {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .layer-group:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .layer-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .habit-item.done {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .habit-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--surface);
+      transition: all 0.2s ease;
+    }
+
+    .habit-item.done .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .habit-item.done .check-circle {
+      color: #131816;
+    }
+
+    .habit-item.done .habit-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Radar Layout (Mapa) */
+    .mapa-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .mapa-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .radar-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .slider-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .recommendation-card {
+      border-left: 4px solid var(--secondary);
+      background: var(--surface);
+    }
+
+    /* Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .tools-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tool-card h3 {
+      font-size: 17px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .tool-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Tool Active Panel (Inline / Dedicated) */
+    .tool-panel {
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .tool-panel.active {
+      display: block;
+    }
+
+    /* Breathing Pacer Ring */
+    .breath-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 18px;
+    }
+
+    .breath-ring-outer {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .breath-ring-inner {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 1s linear;
+      will-change: transform;
+    }
+
+    .breath-phase-text {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--text);
+    }
+
+    .breath-countdown {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Waveform Bars (Audio Studio) */
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+    }
+
+    .wave-bar {
+      width: 4px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 99px;
+      opacity: 0.35;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+
+    .wave-bars.playing .wave-bar {
+      opacity: 1;
+      animation: wavePulse 1.1s ease-in-out infinite;
+    }
+
+    .wave-bars.playing .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars.playing .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars.playing .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bars.playing .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes wavePulse {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    /* Sub-tabs (Diario) */
+    .sub-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .sub-tab {
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .sub-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Checkbox Row */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Audit Columns */
+    .audit-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Journal Entry Item */
+    .entry-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    /* Stats Cards (Ritmo) */
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 380px);
+    }
+
+    @media (min-width: 900px) {
+      .toast-container {
+        bottom: 24px;
+        left: calc(var(--sidebar-width) + (100% - var(--sidebar-width)) / 2);
+      }
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* Collapsible details */
+    details.clean-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+
+    details.clean-details summary {
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.clean-details summary::-webkit-details-marker { display: none; }
+    details.clean-details[open] summary { margin-bottom: 10px; }
+
+    /* Utility */
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent); }
+    .small { font-size: 12.5px; }
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* Tactile Anchor Counter */
+    .beads-btn {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 28px;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+
+    .beads-btn:active {
+      transform: scale(0.94);
+      background: var(--accent);
+      color: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8"/>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Claridad</div>
+            <div class="brand-tag">Menos ruido, más tú</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-nav="hoy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span>Hoy</span>
+          </button>
+          <button class="nav-btn" data-nav="mapa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 6.5 21 14 15.5 21 8.5 21 3 14 5 6.5 12 2"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Mapa</span>
+          </button>
+          <button class="nav-btn" data-nav="herramientas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Herramientas</span>
+          </button>
+          <button class="nav-btn" data-nav="diario">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Diario</span>
+          </button>
+          <button class="nav-btn" data-nav="ritmo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Ritmo</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="desktop-theme-btn" type="button">
+          <span id="desktop-theme-label">Modo noche</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <p class="small text-muted" style="padding: 0 6px;">100% local · Sin servidor</p>
+      </div>
+    </aside>
+
+    <!-- ==================== MOBILE HEADER ==================== -->
+    <div style="flex:1; width:100%; display:flex; flex-direction:column;">
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8"/>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Claridad</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="mobile-theme-btn" type="button" aria-label="Cambiar modo claro u oscuro">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </header>
+
+      <!-- ==================== MAIN CONTENT ==================== -->
+      <main class="main-content">
+
+        <!-- 1. TAB: HOY -->
+        <section class="view active" id="view-hoy">
+          <div class="page-header">
+            <div class="page-kicker" id="hoy-date">Hoy</div>
+            <h1 class="page-title" id="hoy-greeting">Buenos días</h1>
+            <p class="page-subtitle">Un espacio tranquilo para bajar el ruido, ordenar tus prioridades y elegir con calma.</p>
+          </div>
+
+          <div class="card principle-card">
+            <div class="card-meta">Principio del día</div>
+            <p class="principle-quote" id="hoy-principle"></p>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">¿Qué necesitas ahora mismo?</h2>
+                <p class="card-meta">Accesos directos de 2 minutos según cómo te sientes.</p>
+              </div>
+            </div>
+            <div class="state-grid">
+              <button class="state-btn" type="button" data-quick="saturacion">
+                <strong>Saturación / cansancio</strong>
+                <span>Respiración calma + sonido suave</span>
+              </button>
+              <button class="state-btn" type="button" data-quick="ruido">
+                <strong>Ruido mental</strong>
+                <span>Separar hechos de historia</span>
+              </button>
+              <button class="state-btn" type="button" data-quick="emocion">
+                <strong>Emoción intensa</strong>
+                <span>Descarga escrita y calma</span>
+              </button>
+              <button class="state-btn" type="button" data-quick="energia">
+                <strong>Poca energía</strong>
+                <span>Movimiento suave + agua</span>
+              </button>
+              <button class="state-btn" type="button" data-quick="direccion">
+                <strong>Sin dirección</strong>
+                <span>Elegir un valor para hoy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="row-between">
+              <div>
+                <h2 class="card-title">Mínimo viable de hoy</h2>
+                <p class="card-meta" id="habit-summary">Ritmo de hoy: 0 de 0 · Descansar también cuenta.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" type="button" id="toggle-add-habit-btn">+ Añadir hábito</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="habit-progress-fill" style="width:0%"></div>
+            </div>
+
+            <form id="add-habit-form" class="hidden mt-12" style="padding:12px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border);">
+              <div class="grid-2">
+                <div>
+                  <label class="label" for="new-habit-text">Hábito breve</label>
+                  <input class="input" id="new-habit-text" type="text" maxlength="70" placeholder="Ej. Beber agua al despertar">
+                </div>
+                <div>
+                  <label class="label" for="new-habit-layer">Capa</label>
+                  <select class="select" id="new-habit-layer">
+                    <option value="1">1. Base física</option>
+                    <option value="2">2. Quitar ruido</option>
+                    <option value="3">3. Regulación</option>
+                    <option value="4">4. Coherencia</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row mt-12">
+                <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="cancel-add-habit-btn">Cancelar</button>
+              </div>
+            </form>
+
+            <div id="habits-container"></div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="row-between">
+              <div>
+                <div class="card-meta">Último chequeo de 7 capas</div>
+                <h3 class="card-title" id="hoy-mapa-score">Aún sin chequeos guardados</h3>
+                <p class="small text-muted mt-8" id="hoy-mapa-sub">Haz una foto rápida de 1 minuto para ver dónde te conviene empezar hoy.</p>
+              </div>
+              <button class="btn btn-primary" type="button" data-nav-jump="mapa">Hacer chequeo de 1 min</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TAB: MAPA -->
+        <section class="view" id="view-mapa">
+          <div class="page-header">
+            <div class="page-kicker">Mapa</div>
+            <h1 class="page-title">Las 7 capas de tu día</h1>
+            <p class="page-subtitle">Un mapa práctico para ver dónde conviene empezar hoy sin forzarte en todo a la vez.</p>
+          </div>
+
+          <div class="mapa-grid">
+            <div class="card">
+              <div id="mapa-sliders"></div>
+              <button class="btn btn-primary mt-12" type="button" id="save-checkin-btn" style="width:100%;">Guardar chequeo de hoy</button>
+            </div>
+
+            <div class="stack">
+              <div class="card radar-wrap">
+                <svg class="radar-svg" id="radar-svg" viewBox="0 0 320 320" aria-label="Gráfico radar de las 7 capas"></svg>
+                <div class="row mt-8">
+                  <span class="badge badge-solid" id="radar-avg-badge">Media: 3.0 / 5</span>
+                </div>
+              </div>
+
+              <div class="card recommendation-card" id="mapa-recommendation">
+                <div class="card-meta">Siguiente paso de menor resistencia</div>
+                <h3 class="card-title mt-8" id="rec-title">Analizando tu mapa</h3>
+                <p class="mt-8 small" id="rec-body" style="color:var(--text-muted); line-height:1.55;"></p>
+                <button class="btn btn-secondary btn-sm mt-12" type="button" id="rec-action-btn">Ir a la herramienta</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TAB: HERRAMIENTAS -->
+        <section class="view" id="view-herramientas">
+          <div id="tools-catalog">
+            <div class="page-header">
+              <div class="page-kicker">Herramientas</div>
+              <h1 class="page-title">Caja práctica de claridad</h1>
+              <p class="page-subtitle">Elige una herramienta puntual. Cada tarjeta indica con honestidad qué respaldo tiene.</p>
+            </div>
+
+            <div class="row" id="tools-filter-bar" role="tablist" aria-label="Filtrar herramientas por capa"></div>
+            <div class="tools-grid" id="tools-grid"></div>
+          </div>
+
+          <!-- Active Tool Container -->
+          <div class="tool-panel" id="tool-panel">
+            <button class="btn btn-ghost btn-sm mb-12" type="button" id="back-to-tools-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+              Volver a herramientas
+            </button>
+            <div id="tool-panel-content"></div>
+          </div>
+        </section>
+
+        <!-- 4. TAB: DIARIO -->
+        <section class="view" id="view-diario">
+          <div class="page-header">
+            <div class="page-kicker">Diario privado</div>
+            <h1 class="page-title">Escritura y auditoría</h1>
+            <p class="page-subtitle">Todo se guarda únicamente en este dispositivo. Vacía ruido y observa qué te deja mejor después.</p>
+          </div>
+
+          <div class="sub-tabs" role="tablist">
+            <button class="sub-tab active" type="button" data-diario-tab="escritura">Escritura clara</button>
+            <button class="sub-tab" type="button" data-diario-tab="auditoria">Qué te suma y qué te drena</button>
+          </div>
+
+          <!-- Sub-tab: Escritura -->
+          <div id="diario-escritura">
+            <div class="card">
+              <div class="row mb-12" id="journal-prompts"></div>
+              <label class="label" for="journal-title">Título breve (opcional)</label>
+              <input class="input mb-12" id="journal-title" type="text" placeholder="Ej. Descarga de la tarde">
+              <label class="label" for="journal-body">Tu nota</label>
+              <textarea class="textarea" id="journal-body" style="min-height:140px;" placeholder="Escribe con honestidad, sin editar..."></textarea>
+              <div class="row-between mt-12">
+                <span class="small text-muted" id="journal-count">0 palabras · 0 caracteres</span>
+                <button class="btn btn-primary btn-sm" type="button" id="save-journal-btn">Guardar entrada</button>
+              </div>
+            </div>
+
+            <div class="card mt-16">
+              <div class="row-between mb-12">
+                <h2 class="card-title">Entradas guardadas</h2>
+                <input class="input" id="journal-search" type="search" placeholder="Buscar..." style="max-width:220px;">
+              </div>
+              <div class="stack" id="journal-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Auditoría de entradas -->
+          <div id="diario-auditoria" class="hidden">
+            <div class="card">
+              <h2 class="card-title mb-8">Registrar una entrada</h2>
+              <p class="small text-muted mb-12">Comida, música, pantallas, lugares, personas o hábitos: observa cómo te dejan después.</p>
+              <form id="audit-form">
+                <div class="grid-2">
+                  <div>
+                    <label class="label" for="audit-name">Qué consumiste o viviste</label>
+                    <input class="input" id="audit-name" type="text" required placeholder="Ej. Paseo sin móvil, comida ligera, noticia...">
+                  </div>
+                  <div>
+                    <label class="label" for="audit-category">Categoría</label>
+                    <select class="select" id="audit-category">
+                      <option>Alimentación</option>
+                      <option>Pantallas / películas / series</option>
+                      <option>Música</option>
+                      <option>Lugares</option>
+                      <option>Personas y dinámicas</option>
+                      <option>Hábitos digitales</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mt-12">
+                  <label class="label">¿Cómo te deja después?</label>
+                  <div class="row" id="audit-effect-btns">
+                    <button class="pill-btn active" type="button" data-effect="1">Me deja clara/serena (+1)</button>
+                    <button class="pill-btn" type="button" data-effect="0">Neutra (0)</button>
+                    <button class="pill-btn" type="button" data-effect="-1">Me agita o drena (-1)</button>
+                  </div>
+                </div>
+                <div class="mt-12">
+                  <label class="label" for="audit-note">Nota opcional (qué sensación deja)</label>
+                  <input class="input" id="audit-note" type="text" placeholder="Ej. Ligereza, foco, tensión en el pecho...">
+                </div>
+                <button class="btn btn-primary btn-sm mt-12" type="submit">Añadir a la auditoría</button>
+              </form>
+            </div>
+
+            <div class="card mt-16">
+              <div class="row-between mb-12">
+                <h2 class="card-title">Balance de entradas</h2>
+                <span class="badge badge-solid" id="audit-ratio-badge">Sin datos aún</span>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <div class="layer-label" style="color:var(--accent);">Te suma claridad</div>
+                  <div class="stack" id="audit-pos-list"></div>
+                </div>
+                <div>
+                  <div class="layer-label" style="color:var(--danger);">Conviene reducir o filtrar</div>
+                  <div class="stack" id="audit-neg-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. TAB: RITMO -->
+        <section class="view" id="view-ritmo">
+          <div class="page-header">
+            <div class="page-kicker">Ritmo y datos</div>
+            <h1 class="page-title">Tu tendencia y copia local</h1>
+            <p class="page-subtitle">Sin rachas punitivas ni presión. Solo una vista clara de tu evolución y control total sobre tus datos.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title mb-8">Tendencia general (Mapa)</h2>
+              <div id="trend-chart-wrap" style="padding:8px 0;"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="stat-card">
+                <div class="stat-num" id="stat-checkins">0</div>
+                <div class="stat-label">Chequeos guardados</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-journal">0</div>
+                <div class="stat-label">Entradas de diario</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-audit">—</div>
+                <div class="stat-label">Entradas que te suman</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-evals">0</div>
+                <div class="stat-label">Prácticas evaluadas</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <h2 class="card-title mb-8">Revisión semanal guiada</h2>
+            <p class="small text-muted mb-12">Tres preguntas breves para cerrar la semana con perspectiva.</p>
+            <form id="weekly-form" class="stack">
+              <div>
+                <label class="label" for="wk-q1">1. ¿Dónde actué con coherencia hacia lo que valoro?</label>
+                <textarea class="textarea" id="wk-q1" style="min-height:70px;" placeholder="Un gesto concreto o decisión..."></textarea>
+              </div>
+              <div>
+                <label class="label" for="wk-q2">2. ¿Qué ruido o compromiso innecesario pude quitar o reducir?</label>
+                <textarea class="textarea" id="wk-q2" style="min-height:70px;" placeholder="Alguna notificación, plan, urgencia ajena..."></textarea>
+              </div>
+              <div>
+                <label class="label" for="wk-q3">3. ¿Qué necesita descanso o ajuste para la próxima semana?</label>
+                <textarea class="textarea" id="wk-q3" style="min-height:70px;" placeholder="Un ritmo más amable o un límite..."></textarea>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" type="submit">Guardar revisión semanal</button>
+              </div>
+            </form>
+            <div class="stack mt-16" id="weekly-list"></div>
+          </div>
+
+          <div class="card mt-16">
+            <h2 class="card-title mb-8">Gestión de datos (100% tuyo · 0 €)</h2>
+            <p class="small text-muted mb-12">Todo se guarda en la memoria local de este navegador. Puedes hacer una copia en cualquier momento.</p>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" type="button" id="export-json-btn">Exportar copia (.json)</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                Importar copia (.json)
+                <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+              </label>
+              <button class="btn btn-danger btn-sm" type="button" id="reset-all-btn">Borrar todos los datos locales</button>
+            </div>
+
+            <details class="clean-details mt-16">
+              <summary>Cómo instalar Claridad en tu móvil gratis <span>+</span></summary>
+              <div class="small text-muted stack">
+                <p><strong>iPhone (Safari):</strong> Pulsa el botón <em>Compartir</em> (cuadrado con flecha hacia arriba) y elige <em>«Añadir a pantalla de inicio»</em>.</p>
+                <p><strong>Android (Chrome):</strong> Abre el menú de los tres puntos y elige <em>«Instalar aplicación»</em> o <em>«Añadir a pantalla de inicio»</em>.</p>
+              </div>
+            </details>
+
+            <p class="small text-muted mt-16" style="line-height:1.5;">
+              App privada y sin servidor. Todo se guarda únicamente en este dispositivo. Esta herramienta no sustituye atención médica o psicológica profesional.
+            </p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+      <button class="bottom-nav-btn active" data-nav="hoy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span>Hoy</span>
+      </button>
+      <button class="bottom-nav-btn" data-nav="mapa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 6.5 21 14 15.5 21 8.5 21 3 14 5 6.5 12 2"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Mapa</span>
+      </button>
+      <button class="bottom-nav-btn" data-nav="herramientas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>Herram.</span>
+      </button>
+      <button class="bottom-nav-btn" data-nav="diario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Diario</span>
+      </button>
+      <button class="bottom-nav-btn" data-nav="ritmo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Ritmo</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       CLARIDAD — 100% Client-Side State & Logic
+       ========================================================================== */
+    const STORAGE_KEY = 'claridad_app_v1';
+
+    const DAILY_PRINCIPLES = [
+      'Tu estado mental moldea el filtro con el que interpretas y decides tu día.',
+      'Lo visible en tu entorno suele reflejar lo que ocurre dentro, y ordenarlo fuera también despeja dentro.',
+      'Todo lo que entra por tus sentidos —comida, música, pantallas, conversaciones— deja huella en tu ánimo.',
+      'Un estado intenso no se combate a golpes: se mueve paso a paso hacia un grado un poco más tranquilo.',
+      'La claridad funciona en ciclos; en los días de marea baja, descansar con calma también es avanzar.',
+      'No hace falta forzar resultados grandes: cuida hoy las causas pequeñas y sostenidas.',
+      'Alterna acción y estructura con escucha y pausa; ninguna de las dos funciona bien sola.'
+    ];
+
+    const LAYERS_CONFIG = [
+      { id: 'cuerpo', name: 'Cuerpo', desc: 'Sueño, comida ligera, movimiento, energía física', tool: 'movimiento' },
+      { id: 'energia', name: 'Energía', desc: 'Descanso nervioso, respiración, pausas sin pantallas', tool: 'respiracion' },
+      { id: 'entorno', name: 'Entorno', desc: 'Orden en casa, escritorio, archivos digitales, luz y ruido', tool: 'entorno' },
+      { id: 'emociones', name: 'Emociones', desc: 'Calma afectiva, descarga, escucha, trato amable contigo', tool: 'diario_emocion' },
+      { id: 'mente', name: 'Mente', desc: 'Enfoque, pensamientos claros, poco bucle o rumiación', tool: 'filtro' },
+      { id: 'vinculos', name: 'Vínculos', desc: 'Límites sanos, reciprocidad, sensación de calma con otros', tool: 'limites' },
+      { id: 'direccion', name: 'Dirección', desc: 'Coherencia con tus valores, sentido y presencia', tool: 'virtudes' }
+    ];
+
+    const HABIT_LAYER_NAMES = {
+      '1': '1. Base física',
+      '2': '2. Quitar ruido',
+      '3': '3. Regulación',
+      '4': '4. Coherencia'
+    };
+
+    const TOOLS_CATALOG = [
+      {
+        id: 'respiracion',
+        title: 'Respiración guiada',
+        layer: 'Energía',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Ritmos visuales suaves para bajar pulsaciones y soltar tensión acumulada.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12s1.5-3 4-3 4 3 4 3-1.5 3-4 3-4-3-4-3z"/></svg>'
+      },
+      {
+        id: 'sonido',
+        title: 'Estudio de sonido',
+        layer: 'Energía',
+        evidence: 'Foco / ritmo / símbolo',
+        badgeClass: 'badge-symbol',
+        desc: 'Cuenco armónico, tonos estéreo y ruido cálido sintetizados en tiempo real (0 €).',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+      },
+      {
+        id: 'filtro',
+        title: 'Filtro de claridad',
+        layer: 'Mente',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Chequeo de 4 pasos para separar hechos observables de niebla o prisa mental.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>'
+      },
+      {
+        id: 'movimiento',
+        title: 'Movimiento según objetivo',
+        layer: 'Cuerpo',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Elige fuerza, aeróbico suave, intervalos, movilidad o baile según tu energía.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>'
+      },
+      {
+        id: 'entorno',
+        title: 'Despeje de entorno (10 min)',
+        layer: 'Entorno',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Micro-misiones guiadas con temporizador para casa, escritorio y archivos.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+      },
+      {
+        id: 'virtudes',
+        title: 'Virtudes y frases ancla',
+        layer: 'Dirección',
+        evidence: 'Foco / ritmo / símbolo',
+        badgeClass: 'badge-symbol',
+        desc: 'Elige una cualidad práctica para hoy y céntrate con una frase breve.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+      },
+      {
+        id: 'pausa',
+        title: 'Pausa digestiva opcional',
+        layer: 'Cuerpo',
+        evidence: 'Útil según contexto',
+        badgeClass: 'badge-context',
+        desc: 'Temporizador nocturno orientativo (12h / 14h / 16h) y registro de ligereza.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      },
+      {
+        id: 'eficiencia',
+        title: 'Filtro de eficiencia',
+        layer: 'Mente',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Evalúa cualquier hábito, app o práctica en 4 criterios de retorno real.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+      },
+      {
+        id: 'limites',
+        title: 'Límites y cuidado de vínculos',
+        layer: 'Vínculos',
+        evidence: 'Evidencia sólida',
+        badgeClass: 'badge-solid',
+        desc: 'Frases claras para decir no sin culpa ni debate y soltar cargas ajenas.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+      }
+    ];
+
+    const VIRTUES = [
+      { name: 'Ecuanimidad', def: 'Sostener la calma y el criterio frente a picos emocionales o presión externa.', act: 'Respira 5 segundos antes de responder al próximo mensaje exigente.' },
+      { name: 'Integridad', def: 'Alinear lo que sientes, dices y haces, incluso cuando incomoda.', act: 'Cumple hoy una pequeña promesa que te hiciste a ti misma.' },
+      { name: 'Compasión', def: 'Mirar tu propio cansancio y el ajeno con calidez y límites sanos.', act: 'Háblate hoy como le hablarías a alguien que aprecias mucho.' },
+      { name: 'Valentía serena', def: 'Poner límites, soltar lo que ya no encaja o tolerar el silencio sin llenarlo.', act: 'Da un paso pequeño en algo que llevas días aplazando.' },
+      { name: 'Gratitud concreta', def: 'Entrenar la atención para registrar lo que sí te sostiene hoy.', act: 'Nombra tres detalles sencillos de hoy que agradeces de verdad.' },
+      { name: 'Paciencia', def: 'Aceptar ritmos reales sin exigir que todo esté resuelto ya.', act: 'Suelta una prisa innecesaria en tu agenda de esta tarde.' },
+      { name: 'Honestidad', def: 'Llamar a las cosas por su nombre contigo misma antes de decidir.', act: 'Escribe en una frase qué es verdad para ti ahora mismo.' },
+      { name: 'Humildad', def: 'Recordar que no tienes toda la foto y seguir aprendiendo sin rigidez.', act: 'Escucha a alguien hoy sin preparar tu respuesta mientras habla.' }
+    ];
+
+    const JOURNAL_PROMPTS = [
+      { label: 'Descarga libre', text: 'Lo que ahora mismo ocupa espacio en mi cabeza es...\n' },
+      { label: 'Perdón pragmático', text: 'Para no seguir cargando con esto, elijo soltar...\n' },
+      { label: 'Autocompasión', text: 'Ahora mismo estoy haciendo lo que puedo con la energía que tengo. Necesito...\n' },
+      { label: 'Gratitud concreta', text: 'Tres cosas pequeñas que sí me sostuvieron hoy:\n1. \n2. \n3. \n' },
+      { label: 'Cierre del día', text: 'Hoy estuvo bien:\nHoy puedo soltar:\nMañana solo necesito:\n' },
+      { label: 'Valores y sentido', text: 'Si quitara el ruido y la opinión ajena, ahora mismo elegiría...\n' }
+    ];
+
+    function defaultState() {
+      return {
+        theme: 'light',
+        habits: [
+          { id: 'h1', layer: '1', text: 'Luz natural 10 min al despertar', doneDate: null },
+          { id: 'h2', layer: '1', text: 'Comida ligera que me siente bien', doneDate: null },
+          { id: 'h3', layer: '2', text: '30 min sin notificaciones innecesarias', doneDate: null },
+          { id: 'h4', layer: '2', text: 'Despejar una superficie o carpeta', doneDate: null },
+          { id: 'h5', layer: '3', text: '5 min de respiración lenta o paseo', doneDate: null },
+          { id: 'h6', layer: '3', text: 'Un rato de movimiento o baile libre', doneDate: null },
+          { id: 'h7', layer: '4', text: 'Escribir 3 líneas honestas', doneDate: null },
+          { id: 'h8', layer: '4', text: 'Sostener un límite o gesto amable', doneDate: null }
+        ],
+        currentScores: {
+          cuerpo: 3, energia: 3, entorno: 3, emociones: 3, mente: 3, vinculos: 3, direccion: 3
+        },
+        checkins: [],
+        journal: [],
+        audit: [],
+        evals: [],
+        weekly: [],
+        anchorPhrase: 'Pausa, claridad y paso sencillo.',
+        anchorTarget: 21,
+        anchorCount: 0,
+        fastStart: null,
+        fastHours: 14
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('No se pudo guardar en almacenamiento local.');
+      }
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    /* ==========================================================================
+       THEME MANAGEMENT
+       ========================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#131816' : '#456758');
+      const label = document.getElementById('desktop-theme-label');
+      if (label) label.textContent = theme === 'dark' ? 'Modo día' : 'Modo noche';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+      renderRadar();
+      renderTrendChart();
+    }
+
+    document.getElementById('desktop-theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
+
+    /* ==========================================================================
+       NAVIGATION
+       ========================================================================== */
+    let currentView = 'hoy';
+
+    function navigate(viewId) {
+      currentView = viewId;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === viewId);
+      });
+
+      if (viewId === 'herramientas') {
+        closeToolPanel();
+      }
+      if (viewId === 'mapa') renderMapa();
+      if (viewId === 'diario') { renderJournalList(); renderAudit(); }
+      if (viewId === 'ritmo') renderRitmo();
+      if (viewId === 'hoy') renderHoy();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.nav));
+    });
+    document.querySelectorAll('[data-nav-jump]').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.navJump));
+    });
+
+    /* ==========================================================================
+       1. HOY
+       ========================================================================== */
+    function renderHoy() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greeting = hr < 12 ? 'Buenos días' : (hr < 20 ? 'Buenas tardes' : 'Buenas noches');
+      document.getElementById('hoy-greeting').textContent = greeting;
+
+      const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('hoy-date').textContent = dateStr;
+
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      document.getElementById('hoy-principle').textContent = `“${DAILY_PRINCIPLES[dayOfYear % DAILY_PRINCIPLES.length]}”`;
+
+      renderHabits();
+
+      const last = state.checkins[state.checkins.length - 1];
+      const scoreEl = document.getElementById('hoy-mapa-score');
+      const subEl = document.getElementById('hoy-mapa-sub');
+      if (last) {
+        scoreEl.textContent = `Media: ${last.avg.toFixed(1)} / 5`;
+        const d = new Date(last.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+        subEl.textContent = `Último chequeo guardado el ${d}.`;
+      } else {
+        scoreEl.textContent = 'Aún sin chequeos guardados';
+        subEl.textContent = 'Haz una foto rápida de 1 minuto para ver dónde te conviene empezar hoy.';
+      }
+    }
+
+    function renderHabits() {
+      const container = document.getElementById('habits-container');
+      const today = todayISO();
+      const total = state.habits.length;
+      const done = state.habits.filter(h => h.doneDate === today).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('habit-summary').textContent = `Ritmo de hoy: ${done} de ${total} · Descansar también cuenta.`;
+      document.getElementById('habit-progress-fill').style.width = pct + '%';
+
+      let html = '';
+      ['1', '2', '3', '4'].forEach(layer => {
+        const items = state.habits.filter(h => h.layer === layer);
+        html += `<div class="layer-group"><div class="layer-label">${HABIT_LAYER_NAMES[layer]}</div>`;
+        if (items.length === 0) {
+          html += `<p class="small text-muted">Sin hábitos en esta capa.</p>`;
+        } else {
+          items.forEach(h => {
+            const isDone = h.doneDate === today;
+            html += `
+              <div class="habit-item ${isDone ? 'done' : ''}">
+                <button class="habit-check" type="button" data-toggle-habit="${h.id}">
+                  <span class="check-circle">${isDone ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
+                  <span class="habit-text">${escapeHtml(h.text)}</span>
+                </button>
+                <button class="btn-ghost btn-sm" type="button" data-del-habit="${h.id}" aria-label="Eliminar hábito">×</button>
+              </div>`;
+          });
+        }
+        html += `</div>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-toggle-habit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.habits.find(x => x.id === btn.dataset.toggleHabit);
+          if (!item) return;
+          item.doneDate = item.doneDate === today ? null : today;
+          saveState();
+          renderHabits();
+        });
+      });
+
+      container.querySelectorAll('[data-del-habit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.habits = state.habits.filter(x => x.id !== btn.dataset.delHabit);
+          saveState();
+          renderHabits();
+          showToast('Hábito eliminado.');
+        });
+      });
+    }
+
+    document.getElementById('toggle-add-habit-btn').addEventListener('click', () => {
+      document.getElementById('add-habit-form').classList.toggle('hidden');
+      document.getElementById('new-habit-text').focus();
+    });
+    document.getElementById('cancel-add-habit-btn').addEventListener('click', () => {
+      document.getElementById('add-habit-form').classList.add('hidden');
+    });
+    document.getElementById('add-habit-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const text = document.getElementById('new-habit-text').value.trim();
+      const layer = document.getElementById('new-habit-layer').value;
+      if (!text) return;
+      state.habits.push({ id: 'h' + Date.now(), layer, text, doneDate: null });
+      document.getElementById('new-habit-text').value = '';
+      document.getElementById('add-habit-form').classList.add('hidden');
+      saveState();
+      renderHabits();
+      showToast('Hábito añadido.');
+    });
+
+    // Quick Emergency State Buttons
+    document.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.quick;
+        if (mode === 'saturacion') {
+          navigate('herramientas');
+          openTool('respiracion');
+        } else if (mode === 'ruido') {
+          navigate('herramientas');
+          openTool('filtro');
+        } else if (mode === 'emocion') {
+          navigate('diario');
+          switchDiarioTab('escritura');
+          document.getElementById('journal-body').value = JOURNAL_PROMPTS[0].text;
+          document.getElementById('journal-body').focus();
+        } else if (mode === 'energia') {
+          navigate('herramientas');
+          openTool('movimiento');
+        } else if (mode === 'direccion') {
+          navigate('herramientas');
+          openTool('virtudes');
+        }
+      });
+    });
+
+    /* ==========================================================================
+       2. MAPA (7 Layers + Radar + Smart Recommendation)
+       ========================================================================== */
+    function renderMapa() {
+      const wrap = document.getElementById('mapa-sliders');
+      wrap.innerHTML = LAYERS_CONFIG.map(l => `
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-name">${l.name}</span>
+            <span class="slider-val" id="val-${l.id}">${state.currentScores[l.id]} / 5</span>
+          </div>
+          <p class="small text-muted mb-8">${l.desc}</p>
+          <input type="range" min="1" max="5" step="1" value="${state.currentScores[l.id]}" data-layer-slider="${l.id}" aria-label="${l.name}">
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-layer-slider]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.layerSlider;
+          const val = Number(inp.value);
+          state.currentScores[id] = val;
+          document.getElementById('val-' + id).textContent = `${val} / 5`;
+          renderRadar();
+          renderRecommendation();
+        });
+      });
+
+      renderRadar();
+      renderRecommendation();
+    }
+
+    function renderRadar() {
+      const svg = document.getElementById('radar-svg');
+      if (!svg) return;
+      const cx = 160, cy = 160, maxR = 110;
+      const n = LAYERS_CONFIG.length;
+      const isDark = state.theme === 'dark';
+      const gridColor = isDark ? '#2B3530' : '#E6E0D4';
+      const textColor = isDark ? '#9AA59F' : '#5E6862';
+      const accent = isDark ? '#7CA390' : '#456758';
+      const fill = isDark ? 'rgba(124,163,144,0.22)' : 'rgba(69,103,88,0.18)';
+
+      const angleOf = i => (Math.PI * 2 * i) / n - Math.PI / 2;
+
+      let out = '';
+      // Concentric polygons (1..5)
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const r = (maxR * lvl) / 5;
+        const pts = LAYERS_CONFIG.map((_, i) => {
+          const a = angleOf(i);
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+        out += `<polygon points="${pts}" fill="none" stroke="${gridColor}" stroke-width="1"/>`;
+      }
+
+      // Axes & Labels
+      LAYERS_CONFIG.forEach((l, i) => {
+        const a = angleOf(i);
+        const x2 = cx + maxR * Math.cos(a);
+        const y2 = cy + maxR * Math.sin(a);
+        const lx = cx + (maxR + 26) * Math.cos(a);
+        const ly = cy + (maxR + 24) * Math.sin(a);
+        out += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${gridColor}" stroke-width="1"/>`;
+        out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${textColor}" font-size="11.5" font-weight="600">${l.name}</text>`;
+      });
+
+      // Data polygon
+      const dataPts = LAYERS_CONFIG.map((l, i) => {
+        const a = angleOf(i);
+        const val = state.currentScores[l.id] || 3;
+        const r = (maxR * val) / 5;
+        return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      }).join(' ');
+
+      out += `<polygon points="${dataPts}" fill="${fill}" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+      // Dots
+      LAYERS_CONFIG.forEach((l, i) => {
+        const a = angleOf(i);
+        const val = state.currentScores[l.id] || 3;
+        const r = (maxR * val) / 5;
+        out += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="4.5" fill="${accent}"/>`;
+      });
+
+      svg.innerHTML = out;
+
+      const avg = LAYERS_CONFIG.reduce((sum, l) => sum + (state.currentScores[l.id] || 3), 0) / n;
+      document.getElementById('radar-avg-badge').textContent = `Media: ${avg.toFixed(1)} / 5`;
+    }
+
+    function renderRecommendation() {
+      const s = state.currentScores;
+      const titleEl = document.getElementById('rec-title');
+      const bodyEl = document.getElementById('rec-body');
+      const btn = document.getElementById('rec-action-btn');
+
+      if (s.cuerpo <= 2 || s.energia <= 2) {
+        titleEl.textContent = 'Empieza por la base física o nerviosa';
+        bodyEl.textContent = 'Cuando la base física o nerviosa está baja, pensar más suele generar más niebla. Empieza por el cuerpo: respiración lenta, agua, abrigo o descanso breve antes de analizar.';
+        btn.textContent = 'Abrir Respiración guiada';
+        btn.onclick = () => { navigate('herramientas'); openTool('respiracion'); };
+        return;
+      }
+
+      const sorted = [...LAYERS_CONFIG].sort((a, b) => s[a.id] - s[b.id]);
+      const low = sorted[0];
+      titleEl.textContent = `Capa de menor resistencia: ${low.name} (${s[low.id]}/5)`;
+      const adviceMap = {
+        cuerpo: 'Un poco de movimiento adaptado, hidratación o comida ligera suele despejar el resto del día.',
+        energia: 'Haz una pausa de 3 minutos con exhalación larga o sonido suave para bajar revoluciones.',
+        entorno: 'Despeja una sola superficie o carpeta en 10 minutos para quitar carga visual.',
+        emociones: 'Date un espacio breve para escribir lo que sientes sin juzgarlo ni buscar solución inmediata.',
+        mente: 'Usa el Filtro de claridad para separar hechos observables de suposiciones.',
+        vinculos: 'Revisa si necesitas poner un límite claro y amable o tomar un poco de espacio.',
+        direccion: 'Elige una sola virtud sencilla para guiar el resto de tu día con coherencia.'
+      };
+      bodyEl.textContent = adviceMap[low.id];
+      btn.textContent = 'Abrir herramienta sugerida';
+      btn.onclick = () => {
+        if (low.tool === 'diario_emocion') {
+          navigate('diario');
+          switchDiarioTab('escritura');
+        } else {
+          navigate('herramientas');
+          openTool(low.tool);
+        }
+      };
+    }
+
+    document.getElementById('save-checkin-btn').addEventListener('click', () => {
+      const avg = LAYERS_CONFIG.reduce((sum, l) => sum + state.currentScores[l.id], 0) / LAYERS_CONFIG.length;
+      state.checkins.push({
+        id: 'c' + Date.now(),
+        date: new Date().toISOString(),
+        scores: { ...state.currentScores },
+        avg: Number(avg.toFixed(2))
+      });
+      saveState();
+      showToast(`Chequeo guardado (${avg.toFixed(1)} / 5).`);
+    });
+
+    /* ==========================================================================
+       3. HERRAMIENTAS (Catalog + Interactive Modules)
+       ========================================================================== */
+    let activeToolFilter = 'Todas';
+    const TOOL_FILTERS = ['Todas', 'Cuerpo', 'Energía', 'Entorno', 'Mente', 'Vínculos', 'Dirección'];
+
+    function renderToolFilters() {
+      const bar = document.getElementById('tools-filter-bar');
+      bar.innerHTML = TOOL_FILTERS.map(f => `
+        <button class="pill-btn ${f === activeToolFilter ? 'active' : ''}" type="button" data-tool-filter="${f}">${f}</button>
+      `).join('');
+      bar.querySelectorAll('[data-tool-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeToolFilter = btn.dataset.toolFilter;
+          renderToolFilters();
+          renderToolsGrid();
+        });
+      });
+    }
+
+    function renderToolsGrid() {
+      const grid = document.getElementById('tools-grid');
+      const items = activeToolFilter === 'Todas'
+        ? TOOLS_CATALOG
+        : TOOLS_CATALOG.filter(t => t.layer === activeToolFilter);
+      grid.innerHTML = items.map(t => `
+        <button class="tool-card" type="button" data-open-tool="${t.id}">
+          <div>
+            <div class="tool-card-top">
+              <div class="tool-icon">${t.icon}</div>
+              <span class="badge ${t.badgeClass}">${t.evidence}</span>
+            </div>
+            <h3>${t.title}</h3>
+            <p>${t.desc}</p>
+          </div>
+          <div class="small text-accent" style="font-weight:600;">${t.layer} · Abrir →</div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('[data-open-tool]').forEach(btn => {
+        btn.addEventListener('click', () => openTool(btn.dataset.openTool));
+      });
+    }
+
+    function closeToolPanel() {
+      stopBreath();
+      stopAllAudio();
+      stopSimpleTimer();
+      document.getElementById('tool-panel').classList.remove('active');
+      document.getElementById('tools-catalog').classList.remove('hidden');
+    }
+
+    document.getElementById('back-to-tools-btn').addEventListener('click', closeToolPanel);
+
+    function openTool(toolId) {
+      stopBreath();
+      stopAllAudio();
+      stopSimpleTimer();
+      document.getElementById('tools-catalog').classList.add('hidden');
+      const panel = document.getElementById('tool-panel');
+      const content = document.getElementById('tool-panel-content');
+      panel.classList.add('active');
+
+      if (toolId === 'respiracion') renderToolBreath(content);
+      else if (toolId === 'sonido') renderToolAudio(content);
+      else if (toolId === 'filtro') renderToolFilter(content);
+      else if (toolId === 'movimiento') renderToolMovement(content);
+      else if (toolId === 'entorno') renderToolEnvironment(content);
+      else if (toolId === 'virtudes') renderToolVirtues(content);
+      else if (toolId === 'pausa') renderToolFast(content);
+      else if (toolId === 'eficiencia') renderToolEfficiency(content);
+      else if (toolId === 'limites') renderToolBoundaries(content);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* --- Shared Web Audio Engine (0€, zero external files) --- */
+    let audioCtx = null;
+    let masterGain = null;
+    let binauralNodes = null;
+    let noiseNode = null;
+    let bowlInterval = null;
+    let sleepTimer = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { showToast('Tu navegador no soporta audio Web.'); return null; }
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.35;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBellCue() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 1.25);
+    }
+
+    function playSingingBowl() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [216, 432.8, 649.5, 1082];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        const peak = [0.28, 0.14, 0.07, 0.04][idx];
+        const decay = [6.5, 5.2, 3.8, 2.5][idx];
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + decay + 0.1);
+      });
+    }
+
+    function startBinaural(baseFreq, beatHz) {
+      stopBinaural();
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const oscL = ctx.createOscillator();
+      const oscR = ctx.createOscillator();
+      const panL = ctx.createStereoPanner();
+      const panR = ctx.createStereoPanner();
+      const g = ctx.createGain();
+      oscL.type = 'sine'; oscR.type = 'sine';
+      oscL.frequency.value = baseFreq;
+      oscR.frequency.value = baseFreq + beatHz;
+      panL.pan.value = -1;
+      panR.pan.value = 1;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.22, now + 1.2);
+      oscL.connect(panL); panL.connect(g);
+      oscR.connect(panR); panR.connect(g);
+      g.connect(masterGain);
+      oscL.start(); oscR.start();
+      binauralNodes = { oscL, oscR, g };
+    }
+
+    function stopBinaural() {
+      if (!binauralNodes) return;
+      try {
+        const now = audioCtx.currentTime;
+        binauralNodes.g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        binauralNodes.oscL.stop(now + 0.4);
+        binauralNodes.oscR.stop(now + 0.4);
+      } catch (e) {}
+      binauralNodes = null;
+    }
+
+    function startBrownNoise() {
+      stopBrownNoise();
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const bufSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.5;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 480;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.32, ctx.currentTime + 1.0);
+      src.connect(filter); filter.connect(g); g.connect(masterGain);
+      src.start();
+      noiseNode = { src, g };
+    }
+
+    function stopBrownNoise() {
+      if (!noiseNode) return;
+      try {
+        const now = audioCtx.currentTime;
+        noiseNode.g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        noiseNode.src.stop(now + 0.4);
+      } catch (e) {}
+      noiseNode = null;
+    }
+
+    function stopAllAudio() {
+      stopBinaural();
+      stopBrownNoise();
+      if (bowlInterval) { clearInterval(bowlInterval); bowlInterval = null; }
+      if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+      const wb = document.getElementById('audio-wave-bars');
+      if (wb) wb.classList.remove('playing');
+    }
+
+    /* --- Tool A: Respiración guiada --- */
+    let breathTimer = null;
+    let breathRunning = false;
+
+    function stopBreath() {
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+      breathRunning = false;
+    }
+
+    function renderToolBreath(el) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <span class="badge badge-solid">Evidencia sólida</span>
+              <h2 class="page-title mt-8" style="font-size:24px;">Respiración guiada</h2>
+            </div>
+          </div>
+          <div class="grid-2 mt-16">
+            <div>
+              <label class="label" for="breath-preset">Ritmo</label>
+              <select class="select" id="breath-preset">
+                <option value="calm">Calma rápida (4s inhala · 6s exhala)</option>
+                <option value="sigh">Suspiro fisiológico (2s + 1s inhala · 6s exhala)</option>
+                <option value="box">Equilibrio (4-4-4-4)</option>
+                <option value="soft">Activación suave (4s inhala · 2s pausa · 4s exhala)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="breath-duration">Duración</label>
+              <select class="select" id="breath-duration">
+                <option value="60">1 minuto</option>
+                <option value="180" selected>3 minutos</option>
+                <option value="300">5 minutos</option>
+                <option value="600">10 minutos</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row mt-12">
+            <input type="checkbox" id="breath-bell">
+            <span>Campana suave al cambiar de fase (audio sintetizado)</span>
+          </label>
+
+          <div class="breath-stage">
+            <div class="breath-ring-outer">
+              <div class="breath-ring-inner" id="breath-ring">
+                <div class="breath-countdown" id="breath-count">—</div>
+                <div class="breath-phase-text" id="breath-phase">Listo</div>
+              </div>
+            </div>
+            <div class="small text-muted" id="breath-meta">Ciclos: 0 · Restante: 03:00</div>
+            <div class="row">
+              <button class="btn btn-primary" type="button" id="breath-start-btn">Iniciar</button>
+              <button class="btn btn-secondary" type="button" id="breath-stop-btn">Detener</button>
+            </div>
+          </div>
+        </div>`;
+
+      const presets = {
+        calm: [{ t: 'Inhala', d: 4, s: 1.55 }, { t: 'Exhala', d: 6, s: 0.85 }],
+        sigh: [{ t: 'Inhala', d: 2, s: 1.35 }, { t: 'Un poco más', d: 1, s: 1.6 }, { t: 'Exhala largo', d: 6, s: 0.85 }],
+        box: [{ t: 'Inhala', d: 4, s: 1.55 }, { t: 'Sostén', d: 4, s: 1.55 }, { t: 'Exhala', d: 4, s: 0.85 }, { t: 'Pausa', d: 4, s: 0.85 }],
+        soft: [{ t: 'Inhala', d: 4, s: 1.5 }, { t: 'Pausa', d: 2, s: 1.5 }, { t: 'Exhala', d: 4, s: 0.9 }]
+      };
+
+      const startBtn = document.getElementById('breath-start-btn');
+      const stopBtn = document.getElementById('breath-stop-btn');
+      const ring = document.getElementById('breath-ring');
+      const phaseEl = document.getElementById('breath-phase');
+      const countEl = document.getElementById('breath-count');
+      const metaEl = document.getElementById('breath-meta');
+
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+      stopBtn.onclick = () => {
+        stopBreath();
+        ring.style.transform = 'scale(1)';
+        phaseEl.textContent = 'Listo';
+        countEl.textContent = '—';
+        startBtn.textContent = 'Iniciar';
+      };
+
+      startBtn.onclick = () => {
+        if (breathRunning) { stopBtn.click(); return; }
+        const seq = presets[document.getElementById('breath-preset').value];
+        let totalLeft = Number(document.getElementById('breath-duration').value);
+        const useBell = document.getElementById('breath-bell').checked;
+        if (useBell) ensureAudio();
+
+        breathRunning = true;
+        startBtn.textContent = 'Pausar';
+        let stepIdx = 0;
+        let stepLeft = seq[0].d;
+        let cycles = 0;
+
+        const applyStep = () => {
+          const st = seq[stepIdx];
+          phaseEl.textContent = st.t;
+          countEl.textContent = stepLeft;
+          ring.style.transitionDuration = `${st.d}s`;
+          ring.style.transform = `scale(${st.s})`;
+          if (useBell) playBellCue();
+        };
+        applyStep();
+        metaEl.textContent = `Ciclos: ${cycles} · Restante: ${fmt(totalLeft)}`;
+
+        breathTimer = setInterval(() => {
+          totalLeft--;
+          stepLeft--;
+          if (totalLeft <= 0) {
+            stopBtn.click();
+            phaseEl.textContent = 'Listo ✓';
+            showToast('Sesión de respiración completada.');
+            return;
+          }
+          if (stepLeft <= 0) {
+            stepIdx = (stepIdx + 1) % seq.length;
+            if (stepIdx === 0) cycles++;
+            stepLeft = seq[stepIdx].d;
+            applyStep();
+          } else {
+            countEl.textContent = stepLeft;
+          }
+          metaEl.textContent = `Ciclos: ${cycles} · Restante: ${fmt(totalLeft)}`;
+        }, 1000);
+      };
+    }
+
+    /* --- Tool B: Estudio de sonido --- */
+    function renderToolAudio(el) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <span class="badge badge-symbol">Foco / ritmo / símbolo</span>
+              <h2 class="page-title mt-8" style="font-size:24px;">Estudio de sonido</h2>
+              <p class="small text-muted mt-8">Sintetizado en tiempo real en tu navegador. Cero archivos externos, 0 €.</p>
+            </div>
+            <div class="wave-bars" id="audio-wave-bars" aria-hidden="true">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+          </div>
+
+          <div class="mt-16">
+            <label class="label" for="master-vol">Volumen general</label>
+            <input type="range" id="master-vol" min="0" max="1" step="0.02" value="0.35">
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="card-title">1. Cuenco armónico</h3>
+          <div class="row mt-8">
+            <button class="btn btn-primary btn-sm" type="button" id="bowl-hit-btn">Tocar cuenco</button>
+            <select class="select" id="bowl-interval-sel" style="max-width:210px;">
+              <option value="0">Sin repetición automática</option>
+              <option value="30">Repetir cada 30 s</option>
+              <option value="60">Repetir cada 60 s</option>
+              <option value="120">Repetir cada 2 min</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="card-title">2. Tonos estéreo (binaurales)</h3>
+          <p class="small text-muted mt-8">Usa auriculares para el efecto estéreo. La evidencia científica es variable; úsalos como apoyo de foco o calma.</p>
+          <div class="row mt-8">
+            <button class="pill-btn" type="button" data-bin="200,10">Calma despierta (10 Hz)</button>
+            <button class="pill-btn" type="button" data-bin="180,6">Relajación profunda (6 Hz)</button>
+            <button class="pill-btn" type="button" data-bin="220,14">Enfoque sereno (14 Hz)</button>
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="card-title">3. Ruido cálido</h3>
+          <p class="small text-muted mt-8">Sonido suave y grave parecido a lluvia o viento lejano.</p>
+          <div class="row mt-8">
+            <button class="btn btn-secondary btn-sm" type="button" id="noise-toggle-btn">Activar ruido cálido</button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="row-between">
+            <div class="row">
+              <label class="small text-muted" for="sleep-sel">Temporizador:</label>
+              <select class="select" id="sleep-sel" style="max-width:140px; padding:7px 10px;">
+                <option value="0">Sin límite</option>
+                <option value="5">5 min</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+              </select>
+            </div>
+            <button class="btn btn-danger btn-sm" type="button" id="audio-stop-all">Detener todo</button>
+          </div>
+        </div>`;
+
+      const updateWave = () => {
+        const active = !!(binauralNodes || noiseNode || bowlInterval);
+        document.getElementById('audio-wave-bars').classList.toggle('playing', active);
+      };
+
+      document.getElementById('master-vol').oninput = e => {
+        ensureAudio();
+        if (masterGain) masterGain.gain.value = Number(e.target.value);
+      };
+
+      document.getElementById('bowl-hit-btn').onclick = () => {
+        playSingingBowl();
+        const wb = document.getElementById('audio-wave-bars');
+        wb.classList.add('playing');
+        setTimeout(updateWave, 4000);
+      };
+
+      document.getElementById('bowl-interval-sel').onchange = e => {
+        if (bowlInterval) { clearInterval(bowlInterval); bowlInterval = null; }
+        const sec = Number(e.target.value);
+        if (sec > 0) {
+          playSingingBowl();
+          bowlInterval = setInterval(playSingingBowl, sec * 1000);
+          showToast(`Cuenco automático cada ${sec} s.`);
+        }
+        updateWave();
+      };
+
+      el.querySelectorAll('[data-bin]').forEach(btn => {
+        btn.onclick = () => {
+          const wasActive = btn.classList.contains('active');
+          el.querySelectorAll('[data-bin]').forEach(b => b.classList.remove('active'));
+          if (wasActive) {
+            stopBinaural();
+          } else {
+            const [base, beat] = btn.dataset.bin.split(',').map(Number);
+            startBinaural(base, beat);
+            btn.classList.add('active');
+          }
+          updateWave();
+        };
+      });
+
+      document.getElementById('noise-toggle-btn').onclick = e => {
+        if (noiseNode) {
+          stopBrownNoise();
+          e.target.textContent = 'Activar ruido cálido';
+        } else {
+          startBrownNoise();
+          e.target.textContent = 'Detener ruido cálido';
+        }
+        updateWave();
+      };
+
+      document.getElementById('sleep-sel').onchange = e => {
+        if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+        const mins = Number(e.target.value);
+        if (mins > 0) {
+          sleepTimer = setTimeout(() => {
+            stopAllAudio();
+            showToast('Audio detenido por temporizador.');
+          }, mins * 60000);
+          showToast(`Se detendrá en ${mins} min.`);
+        }
+      };
+
+      document.getElementById('audio-stop-all').onclick = () => {
+        stopAllAudio();
+        el.querySelectorAll('[data-bin]').forEach(b => b.classList.remove('active'));
+        document.getElementById('noise-toggle-btn').textContent = 'Activar ruido cálido';
+        document.getElementById('bowl-interval-sel').value = '0';
+        showToast('Audio detenido.');
+      };
+    }
+
+    /* --- Tool C: Filtro de claridad --- */
+    function renderToolFilter(el) {
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-solid">Evidencia sólida</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Filtro de claridad</h2>
+          <p class="small text-muted mt-8">¿Es realidad o niebla mental? Revisa antes de reaccionar o tomar una decisión importante.</p>
+
+          <div class="mt-16">
+            <div class="label">1. Estado base (marca lo que aplique ahora)</div>
+            <div class="grid-2">
+              <label class="check-row"><input type="checkbox" class="flt-base"><span>Dormí poco o mal</span></label>
+              <label class="check-row"><input type="checkbox" class="flt-base"><span>Hambre, sed o frío</span></label>
+              <label class="check-row"><input type="checkbox" class="flt-base"><span>Exceso de pantallas o noticias</span></label>
+              <label class="check-row"><input type="checkbox" class="flt-base"><span>Cansancio físico o malestar</span></label>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div>
+              <label class="label" for="flt-facts">2. Hechos observables (lo que vería una cámara)</label>
+              <textarea class="textarea" id="flt-facts" placeholder="Ej. Me escribió tres veces seguidas después de que dije que no podía..."></textarea>
+            </div>
+            <div>
+              <label class="label" for="flt-story">Historia que me estoy contando</label>
+              <textarea class="textarea" id="flt-story" placeholder="Ej. Supongo que si no contesto ya se enfadará o pensará mal..."></textarea>
+            </div>
+          </div>
+
+          <div class="mt-16">
+            <div class="label">3. Detector de urgencia</div>
+            <div class="stack">
+              <label class="check-row"><input type="checkbox" class="flt-urg"><span>Hay prisa o presión por responder ya</span></label>
+              <label class="check-row"><input type="checkbox" class="flt-urg"><span>Siento miedo, herida o ganas de demostrar algo</span></label>
+              <label class="check-row"><input type="checkbox" class="flt-urg"><span>Estoy intentando convencer o cambiar a otra persona</span></label>
+            </div>
+          </div>
+
+          <div class="row mt-16">
+            <button class="btn btn-primary" type="button" id="flt-eval-btn">Ver lectura clara</button>
+            <button class="btn btn-secondary" type="button" id="flt-save-btn">Guardar en Diario</button>
+          </div>
+
+          <div id="flt-result" class="card hidden mt-16" style="border-left:4px solid var(--accent); background:var(--surface-soft);"></div>
+          <p class="small text-muted mt-12">Ofrecer claridad sin empujar: cada persona tiene su ritmo.</p>
+        </div>`;
+
+      document.getElementById('flt-eval-btn').onclick = () => {
+        const baseCount = el.querySelectorAll('.flt-base:checked').length;
+        const urgCount = el.querySelectorAll('.flt-urg:checked').length;
+        const score = baseCount + urgCount * 1.2;
+        const res = document.getElementById('flt-result');
+        res.classList.remove('hidden');
+
+        if (score >= 3.2) {
+          res.innerHTML = `
+            <h3 class="card-title">Probable niebla temporal: pausa antes de decidir</h3>
+            <p class="small text-muted mt-8">Tu cuerpo o la urgencia están metiendo mucho ruido. No hace falta responder ni resolver esto ahora mismo.</p>
+            <button class="btn btn-primary btn-sm mt-12" type="button" id="flt-go-breath">Abrir respiración 3 min</button>`;
+          document.getElementById('flt-go-breath').onclick = () => openTool('respiracion');
+        } else if (score >= 1.5) {
+          res.innerHTML = `
+            <h3 class="card-title">Aclara un punto antes de actuar</h3>
+            <p class="small text-muted mt-8">Hay algo de ruido presente. Toma agua, espera 20 minutos y relee solo los hechos observables.</p>`;
+        } else {
+          res.innerHTML = `
+            <h3 class="card-title">Señal razonablemente limpia</h3>
+            <p class="small text-muted mt-8">Parece buen momento para decidir con calma desde tus valores, sin prisa ni culpa.</p>`;
+        }
+      };
+
+      document.getElementById('flt-save-btn').onclick = () => {
+        const facts = document.getElementById('flt-facts').value.trim();
+        const story = document.getElementById('flt-story').value.trim();
+        if (!facts && !story) { showToast('Escribe al menos un hecho o una historia.'); return; }
+        state.journal.unshift({
+          id: 'j' + Date.now(),
+          date: new Date().toISOString(),
+          title: 'Filtro de claridad',
+          body: `Hechos: ${facts || '—'}\n\nHistoria: ${story || '—'}`
+        });
+        saveState();
+        showToast('Reflexión guardada en Diario.');
+      };
+    }
+
+    /* --- Simple Reusable Timer --- */
+    let simpleTimerId = null;
+    function stopSimpleTimer() {
+      if (simpleTimerId) { clearInterval(simpleTimerId); simpleTimerId = null; }
+    }
+
+    function runSimpleTimer(totalSec, displayEl, btnEl, doneMsg) {
+      if (simpleTimerId) {
+        stopSimpleTimer();
+        btnEl.textContent = 'Iniciar temporizador';
+        return;
+      }
+      let left = totalSec;
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      displayEl.textContent = fmt(left);
+      btnEl.textContent = 'Detener';
+      simpleTimerId = setInterval(() => {
+        left--;
+        displayEl.textContent = fmt(left);
+        if (left <= 0) {
+          stopSimpleTimer();
+          btnEl.textContent = 'Iniciar temporizador';
+          showToast(doneMsg);
+        }
+      }, 1000);
+    }
+
+    /* --- Tool D: Movimiento según objetivo --- */
+    function renderToolMovement(el) {
+      const types = [
+        { k: 'fuerza', t: 'Fuerza', d: 'Masa muscular, firmeza, huesos, metabolismo.' },
+        { k: 'aerobico', t: 'Aeróbico suave', d: 'Fondo, ánimo y oxigenación constante.' },
+        { k: 'intervalos', t: 'Intervalos breves', d: 'Capacidad pico; evitar si hay fatiga alta.' },
+        { k: 'movilidad', t: 'Movilidad y postura', d: 'Articulaciones y soltar rigidez.' },
+        { k: 'baile', t: 'Baile / movimiento libre', d: 'Descarga emocional, ritmo y salir de la cabeza.' }
+      ];
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-solid">Evidencia sólida</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Movimiento según tu objetivo</h2>
+          <div class="stack mt-12">
+            ${types.map(x => `<div class="entry-card"><strong>${x.t}</strong><div class="small text-muted">${x.d}</div></div>`).join('')}
+          </div>
+          <div class="divider"></div>
+          <div class="label">¿Cuánta energía tienes ahora?</div>
+          <div class="row" id="mov-energy-btns">
+            <button class="pill-btn active" type="button" data-me="baja">Baja</button>
+            <button class="pill-btn" type="button" data-me="media">Media</button>
+            <button class="pill-btn" type="button" data-me="alta">Alta</button>
+          </div>
+          <div class="card mt-12" style="background:var(--surface-soft);" id="mov-rec"></div>
+          <div class="row mt-12">
+            <span class="serif" id="mov-timer" style="font-size:22px; min-width:72px;">10:00</span>
+            <button class="btn btn-primary btn-sm" type="button" id="mov-start-btn">Iniciar temporizador</button>
+          </div>
+        </div>`;
+
+      const recs = {
+        baja: { txt: 'Recomendado: 5–10 min de movilidad suave, estiramientos o caminar despacio con música tranquila.', sec: 600 },
+        media: { txt: 'Recomendado: 15 min de baile libre o aeróbico suave (caminar a buen ritmo).', sec: 900 },
+        alta: { txt: 'Recomendado: 20 min de fuerza básica (sentadillas, empujes, core) o intervalos breves.', sec: 1200 }
+      };
+      let currentSec = 600;
+      const showRec = level => {
+        document.getElementById('mov-rec').textContent = recs[level].txt;
+        currentSec = recs[level].sec;
+        stopSimpleTimer();
+        document.getElementById('mov-timer').textContent = `${String(currentSec / 60).padStart(2, '0')}:00`;
+        document.getElementById('mov-start-btn').textContent = 'Iniciar temporizador';
+      };
+      showRec('baja');
+
+      el.querySelectorAll('[data-me]').forEach(btn => {
+        btn.onclick = () => {
+          el.querySelectorAll('[data-me]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          showRec(btn.dataset.me);
+        };
+      });
+      document.getElementById('mov-start-btn').onclick = e => {
+        runSimpleTimer(currentSec, document.getElementById('mov-timer'), e.target, 'Sesión de movimiento completada.');
+      };
+    }
+
+    /* --- Tool E: Despeje de entorno --- */
+    function renderToolEnvironment(el) {
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-solid">Evidencia sólida</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Despeje de entorno (10 min)</h2>
+          <p class="small text-muted mt-8">Elige una sola micro-misión y para cuando suene el tiempo.</p>
+          <div class="stack mt-12">
+            <label class="check-row"><input type="checkbox"><span><strong>Casa:</strong> Despeje visual rápido (solo 1 superficie o mesa).</span></label>
+            <label class="check-row"><input type="checkbox"><span><strong>Ordenador / móvil:</strong> Limpiar Descargas, cerrar pestañas y silenciar avisos.</span></label>
+            <label class="check-row"><input type="checkbox"><span><strong>Espacio de descanso:</strong> Luz cálida, ventilar 5 min y quitar ruido.</span></label>
+            <label class="check-row"><input type="checkbox"><span><strong>Diseño de contexto:</strong> Dejar visible lo que ayuda y apartar lo que distrae.</span></label>
+          </div>
+          <div class="row mt-16">
+            <span class="serif" id="env-timer" style="font-size:24px; min-width:78px;">10:00</span>
+            <button class="btn btn-primary btn-sm" type="button" id="env-start-btn">Iniciar 10 min</button>
+          </div>
+        </div>`;
+      document.getElementById('env-start-btn').onclick = e => {
+        runSimpleTimer(600, document.getElementById('env-timer'), e.target, 'Despeje de 10 min completado.');
+      };
+    }
+
+    /* --- Tool F: Virtudes y frases ancla --- */
+    function renderToolVirtues(el) {
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-symbol">Foco / ritmo / símbolo</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Virtudes y frases ancla</h2>
+          <div class="row mt-12" id="virtue-pills">
+            ${VIRTUES.map((v, i) => `<button class="pill-btn ${i === 0 ? 'active' : ''}" type="button" data-vi="${i}">${v.name}</button>`).join('')}
+          </div>
+          <div class="card mt-12" style="background:var(--surface-soft);" id="virtue-box"></div>
+
+          <div class="divider"></div>
+          <h3 class="card-title">Frase ancla y contador táctil</h3>
+          <input class="input mt-8" id="anchor-input" type="text" value="${escapeHtml(state.anchorPhrase)}">
+          <div class="row mt-12" style="justify-content:center; flex-direction:column;">
+            <div class="row">
+              ${[9, 21, 33].map(n => `<button class="pill-btn ${state.anchorTarget === n ? 'active' : ''}" type="button" data-at="${n}">${n}</button>`).join('')}
+            </div>
+            <button class="beads-btn mt-12" type="button" id="anchor-tap-btn">${state.anchorCount}</button>
+            <div class="small text-muted" id="anchor-meta">Objetivo: ${state.anchorTarget} toques</div>
+            <button class="btn btn-ghost btn-sm" type="button" id="anchor-reset-btn">Reiniciar contador</button>
+          </div>
+        </div>`;
+
+      const showVirtue = idx => {
+        const v = VIRTUES[idx];
+        document.getElementById('virtue-box').innerHTML = `
+          <h3 class="card-title">${v.name}</h3>
+          <p class="small text-muted mt-8">${v.def}</p>
+          <p class="small mt-8"><strong>Acción para hoy:</strong> ${v.act}</p>`;
+      };
+      showVirtue(0);
+
+      el.querySelectorAll('[data-vi]').forEach(btn => {
+        btn.onclick = () => {
+          el.querySelectorAll('[data-vi]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          showVirtue(Number(btn.dataset.vi));
+        };
+      });
+
+      document.getElementById('anchor-input').onchange = e => {
+        state.anchorPhrase = e.target.value.trim() || 'Pausa y claridad.';
+        saveState();
+      };
+
+      el.querySelectorAll('[data-at]').forEach(btn => {
+        btn.onclick = () => {
+          el.querySelectorAll('[data-at]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.anchorTarget = Number(btn.dataset.at);
+          document.getElementById('anchor-meta').textContent = `Objetivo: ${state.anchorTarget} toques`;
+          saveState();
+        };
+      });
+
+      document.getElementById('anchor-tap-btn').onclick = () => {
+        state.anchorCount++;
+        document.getElementById('anchor-tap-btn').textContent = state.anchorCount;
+        if (state.anchorCount === state.anchorTarget) showToast('Serie completada con calma.');
+        saveState();
+      };
+
+      document.getElementById('anchor-reset-btn').onclick = () => {
+        state.anchorCount = 0;
+        document.getElementById('anchor-tap-btn').textContent = 0;
+        saveState();
+      };
+    }
+
+    /* --- Tool G: Pausa digestiva opcional --- */
+    function renderToolFast(el) {
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-context">Útil según contexto</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Pausa digestiva opcional</h2>
+          <p class="small text-muted mt-8">Opcional y orientativo. Escucha tu cuerpo; no es recomendable en épocas de agotamiento fuerte, embarazo, antecedentes con la comida o medicación sin orientación profesional.</p>
+          <div class="row mt-16">
+            ${[12, 14, 16].map(h => `<button class="pill-btn ${state.fastHours === h ? 'active' : ''}" type="button" data-fh="${h}">${h} h</button>`).join('')}
+          </div>
+          <div class="card mt-12" style="background:var(--surface-soft); text-align:center;">
+            <div class="serif" id="fast-status" style="font-size:26px;">En pausa</div>
+            <p class="small text-muted mt-8" id="fast-meta">Elige un objetivo y pulsa iniciar.</p>
+            <div class="row mt-12" style="justify-content:center;">
+              <button class="btn btn-primary btn-sm" type="button" id="fast-toggle-btn">${state.fastStart ? 'Finalizar pausa' : 'Iniciar pausa'}</button>
+            </div>
+          </div>
+          <label class="check-row mt-12">
+            <input type="checkbox" id="fast-light-check">
+            <span>Hoy he comido más ligero / más vegetal y noto más claridad.</span>
+          </label>
+        </div>`;
+
+      const updateFastUI = () => {
+        const st = document.getElementById('fast-status');
+        const mt = document.getElementById('fast-meta');
+        if (!state.fastStart) {
+          st.textContent = 'Sin pausa activa';
+          mt.textContent = `Objetivo seleccionado: ${state.fastHours} h`;
+          return;
+        }
+        const elapsedHrs = (Date.now() - state.fastStart) / 3600000;
+        const pct = Math.min(100, Math.round((elapsedHrs / state.fastHours) * 100));
+        st.textContent = `${elapsedHrs.toFixed(1)} h / ${state.fastHours} h`;
+        mt.textContent = `Progreso orientativo: ${pct}%`;
+      };
+      updateFastUI();
+
+      el.querySelectorAll('[data-fh]').forEach(btn => {
+        btn.onclick = () => {
+          el.querySelectorAll('[data-fh]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.fastHours = Number(btn.dataset.fh);
+          saveState();
+          updateFastUI();
+        };
+      });
+
+      document.getElementById('fast-toggle-btn').onclick = e => {
+        if (state.fastStart) {
+          state.fastStart = null;
+          e.target.textContent = 'Iniciar pausa';
+          showToast('Pausa digestiva finalizada.');
+        } else {
+          state.fastStart = Date.now();
+          e.target.textContent = 'Finalizar pausa';
+          showToast('Pausa digestiva iniciada.');
+        }
+        saveState();
+        updateFastUI();
+      };
+    }
+
+    /* --- Tool H: Filtro de eficiencia --- */
+    function renderToolEfficiency(el) {
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-solid">Evidencia sólida</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Filtro de eficiencia</h2>
+          <p class="small text-muted mt-8">Evalúa cualquier hábito, app, podcast o práctica en 4 criterios.</p>
+          <form id="eff-form" class="stack mt-12">
+            <div>
+              <label class="label" for="eff-name">Nombre de la práctica o hábito</label>
+              <input class="input" id="eff-name" required placeholder="Ej. Leer 15 min antes de dormir">
+            </div>
+            <div><label class="label">1. Claridad del mecanismo (¿qué capa real mejora?) <span id="ev1">3</span>/5</label><input type="range" min="1" max="5" value="3" id="er1"></div>
+            <div><label class="label">2. Prueba de vida real (¿funciona en un día ocupado?) <span id="ev2">3</span>/5</label><input type="range" min="1" max="5" value="3" id="er2"></div>
+            <div><label class="label">3. Retorno vs. coste (¿da más despeje del que pide?) <span id="ev3">3</span>/5</label><input type="range" min="1" max="5" value="3" id="er3"></div>
+            <div><label class="label">4. Autonomía (¿te vuelve más independiente?) <span id="ev4">3</span>/5</label><input type="range" min="1" max="5" value="3" id="er4"></div>
+            <button class="btn btn-primary btn-sm" type="submit">Clasificar y guardar</button>
+          </form>
+          <div class="stack mt-16" id="eff-list"></div>
+        </div>`;
+
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById('er' + i).oninput = e => document.getElementById('ev' + i).textContent = e.target.value;
+      });
+
+      const renderList = () => {
+        const list = document.getElementById('eff-list');
+        if (!state.evals.length) {
+          list.innerHTML = `<p class="small text-muted">Aún no has evaluado ninguna práctica.</p>`;
+          return;
+        }
+        list.innerHTML = state.evals.map(x => `
+          <div class="audit-item">
+            <div>
+              <strong>${escapeHtml(x.name)}</strong>
+              <div class="small text-muted">Media: ${x.avg.toFixed(1)}/5</div>
+            </div>
+            <span class="badge ${x.avg >= 4 ? 'badge-solid' : (x.avg >= 3 ? 'badge-context' : 'badge-neg')}">${x.label}</span>
+          </div>`).join('');
+      };
+      renderList();
+
+      document.getElementById('eff-form').onsubmit = e => {
+        e.preventDefault();
+        const name = document.getElementById('eff-name').value.trim();
+        const avg = ([1, 2, 3, 4].reduce((s, i) => s + Number(document.getElementById('er' + i).value), 0)) / 4;
+        const label = avg >= 4 ? 'Núcleo esencial' : (avg >= 3 ? 'Apoyo opcional' : 'Prescindible / revisable');
+        state.evals.unshift({ id: 'e' + Date.now(), name, avg, label });
+        document.getElementById('eff-name').value = '';
+        saveState();
+        renderList();
+        showToast(`Clasificado como: ${label}`);
+      };
+    }
+
+    /* --- Tool I: Límites y cuidado de vínculos --- */
+    function renderToolBoundaries(el) {
+      const phrases = [
+        { k: 'Tiempo', p: 'Gracias por contar conmigo. Ahora necesito unos días de espacio y calma; ya te escribiré cuando tenga energía.' },
+        { k: 'Insistencia', p: 'Ya te dejé clara mi postura y no va a cambiar. Prefiero que lo dejemos aquí. Te deseo lo mejor.' },
+        { k: 'No puedo', p: 'Entiendo que sea importante para ti, pero ahora mismo no puedo hacerme cargo de esto.' },
+        { k: 'Cierre', p: 'Agradezco los buenos ratos que compartimos, pero aquí cierro este capítulo. Cuídate mucho.' }
+      ];
+      el.innerHTML = `
+        <div class="card">
+          <span class="badge badge-solid">Evidencia sólida</span>
+          <h2 class="page-title mt-8" style="font-size:24px;">Límites y cuidado de vínculos</h2>
+          <p class="small text-muted mt-8">Cómo decir no sin culpa ni debate. Poner un límite con respeto cuida tu energía y respeta la libertad del otro para gestionar su reacción.</p>
+          <div class="stack mt-16">
+            ${phrases.map(x => `
+              <div class="entry-card">
+                <div class="row-between">
+                  <strong>${x.k}</strong>
+                  <button class="btn btn-secondary btn-sm" type="button" data-copy-txt="${escapeHtml(x.p)}">Copiar frase</button>
+                </div>
+                <p class="small mt-8" style="color:var(--text-muted);">“${x.p}”</p>
+              </div>`).join('')}
+          </div>
+          <div class="divider"></div>
+          <p class="small text-muted"><strong>Soltar hoy:</strong> ¿Qué expectativa o reacción ajena puedes dejar de cargar hoy para recuperar tu paz?</p>
+        </div>`;
+
+      el.querySelectorAll('[data-copy-txt]').forEach(btn => {
+        btn.onclick = () => {
+          const ta = document.createElement('textarea');
+          ta.value = btn.dataset.copyTxt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Frase copiada.'); } catch (e) { showToast('No se pudo copiar.'); }
+          ta.remove();
+        };
+      });
+    }
+
+    /* ==========================================================================
+       4. DIARIO (Escritura + Auditoría)
+       ========================================================================== */
+    function switchDiarioTab(tab) {
+      document.querySelectorAll('[data-diario-tab]').forEach(b => b.classList.toggle('active', b.dataset.diarioTab === tab));
+      document.getElementById('diario-escritura').classList.toggle('hidden', tab !== 'escritura');
+      document.getElementById('diario-auditoria').classList.toggle('hidden', tab !== 'auditoria');
+    }
+
+    document.querySelectorAll('[data-diario-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchDiarioTab(btn.dataset.diarioTab));
+    });
+
+    function initJournalPrompts() {
+      const box = document.getElementById('journal-prompts');
+      box.innerHTML = JOURNAL_PROMPTS.map((p, i) => `<button class="pill-btn" type="button" data-jp="${i}">${p.label}</button>`).join('');
+      box.querySelectorAll('[data-jp]').forEach(btn => {
+        btn.onclick = () => {
+          const body = document.getElementById('journal-body');
+          body.value = JOURNAL_PROMPTS[Number(btn.dataset.jp)].text;
+          body.dispatchEvent(new Event('input'));
+          body.focus();
+        };
+      });
+    }
+
+    document.getElementById('journal-body').addEventListener('input', e => {
+      const val = e.target.value;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById('journal-count').textContent = `${words} palabras · ${val.length} caracteres`;
+    });
+
+    document.getElementById('save-journal-btn').addEventListener('click', () => {
+      const title = document.getElementById('journal-title').value.trim() || 'Nota personal';
+      const body = document.getElementById('journal-body').value.trim();
+      if (!body) { showToast('Escribe algo antes de guardar.'); return; }
+      state.journal.unshift({ id: 'j' + Date.now(), date: new Date().toISOString(), title, body });
+      document.getElementById('journal-title').value = '';
+      document.getElementById('journal-body').value = '';
+      document.getElementById('journal-count').textContent = '0 palabras · 0 caracteres';
+      saveState();
+      renderJournalList();
+      showToast('Entrada guardada.');
+    });
+
+    document.getElementById('journal-search').addEventListener('input', renderJournalList);
+
+    function renderJournalList() {
+      const q = (document.getElementById('journal-search').value || '').toLowerCase();
+      const list = document.getElementById('journal-list');
+      const items = state.journal.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q));
+      if (!items.length) {
+        list.innerHTML = `<p class="small text-muted">No hay entradas guardadas todavía.</p>`;
+        return;
+      }
+      list.innerHTML = items.map(x => `
+        <div class="entry-card">
+          <div class="row-between">
+            <strong>${escapeHtml(x.title)}</strong>
+            <div class="row">
+              <span class="small text-muted">${new Date(x.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span>
+              <button class="btn-ghost btn-sm" type="button" data-del-j="${x.id}" aria-label="Borrar entrada">×</button>
+            </div>
+          </div>
+          <p class="small text-muted mt-8" style="white-space:pre-wrap;">${escapeHtml(x.body)}</p>
+        </div>`).join('');
+      list.querySelectorAll('[data-del-j]').forEach(btn => {
+        btn.onclick = () => {
+          state.journal = state.journal.filter(x => x.id !== btn.dataset.delJ);
+          saveState();
+          renderJournalList();
+          showToast('Entrada eliminada.');
+        };
+      });
+    }
+
+    // Auditoría de entradas
+    let auditEffect = 1;
+    document.querySelectorAll('[data-effect]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-effect]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        auditEffect = Number(btn.dataset.effect);
+      });
+    });
+
+    document.getElementById('audit-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('audit-name').value.trim();
+      const category = document.getElementById('audit-category').value;
+      const note = document.getElementById('audit-note').value.trim();
+      if (!name) return;
+      state.audit.unshift({ id: 'a' + Date.now(), name, category, effect: auditEffect, note });
+      e.target.reset();
+      saveState();
+      renderAudit();
+      showToast('Añadido a la auditoría.');
+    });
+
+    function renderAudit() {
+      const pos = state.audit.filter(x => x.effect === 1);
+      const neg = state.audit.filter(x => x.effect === -1);
+      const badge = document.getElementById('audit-ratio-badge');
+      if (state.audit.length) {
+        const pct = Math.round((pos.length / state.audit.length) * 100);
+        badge.textContent = `${pct}% te suma`;
+      } else {
+        badge.textContent = 'Sin datos aún';
+      }
+
+      const draw = (items, empty) => items.length ? items.map(x => `
+        <div class="audit-item">
+          <div>
+            <strong>${escapeHtml(x.name)}</strong>
+            <div class="small text-muted">${escapeHtml(x.category)}${x.note ? ' · ' + escapeHtml(x.note) : ''}</div>
+          </div>
+          <button class="btn-ghost btn-sm" type="button" data-del-a="${x.id}">×</button>
+        </div>`).join('') : `<p class="small text-muted">${empty}</p>`;
+
+      document.getElementById('audit-pos-list').innerHTML = draw(pos, 'Aún sin entradas positivas.');
+      document.getElementById('audit-neg-list').innerHTML = draw(neg, 'Nada registrado para reducir.');
+
+      document.querySelectorAll('[data-del-a]').forEach(btn => {
+        btn.onclick = () => {
+          state.audit = state.audit.filter(x => x.id !== btn.dataset.delA);
+          saveState();
+          renderAudit();
+        };
+      });
+    }
+
+    /* ==========================================================================
+       5. RITMO (Trend Chart, Weekly Review, Export/Import/Reset)
+       ========================================================================== */
+    function renderRitmo() {
+      document.getElementById('stat-checkins').textContent = state.checkins.length;
+      document.getElementById('stat-journal').textContent = state.journal.length;
+      document.getElementById('stat-evals').textContent = state.evals.length;
+      if (state.audit.length) {
+        const pos = state.audit.filter(x => x.effect === 1).length;
+        document.getElementById('stat-audit').textContent = Math.round((pos / state.audit.length) * 100) + '%';
+      } else {
+        document.getElementById('stat-audit').textContent = '—';
+      }
+      renderTrendChart();
+      renderWeeklyList();
+    }
+
+    function renderTrendChart() {
+      const wrap = document.getElementById('trend-chart-wrap');
+      if (!wrap) return;
+      if (state.checkins.length < 2) {
+        wrap.innerHTML = `<p class="small text-muted">Guarda al menos 2 chequeos en <strong>Mapa</strong> para ver tu línea de tendencia.</p>`;
+        return;
+      }
+      const data = state.checkins.slice(-14);
+      const w = 360, h = 140, pad = 18;
+      const accent = state.theme === 'dark' ? '#7CA390' : '#456758';
+      const grid = state.theme === 'dark' ? '#2B3530' : '#E6E0D4';
+      const pts = data.map((d, i) => {
+        const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((d.avg - 1) / 4) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto;">
+          <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="${grid}" stroke-dasharray="3"/>
+          <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="${grid}" stroke-dasharray="3"/>
+          <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="${grid}"/>
+          <polyline fill="none" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round" points="${pts.join(' ')}"/>
+          ${pts.map(p => { const [x, y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${accent}"/>`; }).join('')}
+        </svg>`;
+    }
+
+    document.getElementById('weekly-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const q1 = document.getElementById('wk-q1').value.trim();
+      const q2 = document.getElementById('wk-q2').value.trim();
+      const q3 = document.getElementById('wk-q3').value.trim();
+      if (!q1 && !q2 && !q3) { showToast('Completa al menos una respuesta.'); return; }
+      state.weekly.unshift({ id: 'w' + Date.now(), date: new Date().toISOString(), q1, q2, q3 });
+      e.target.reset();
+      saveState();
+      renderWeeklyList();
+      showToast('Revisión semanal guardada.');
+    });
+
+    function renderWeeklyList() {
+      const box = document.getElementById('weekly-list');
+      if (!state.weekly.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = state.weekly.map(w => `
+        <div class="entry-card">
+          <div class="small text-muted mb-8">${new Date(w.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+          ${w.q1 ? `<p class="small"><strong>Coherencia:</strong> ${escapeHtml(w.q1)}</p>` : ''}
+          ${w.q2 ? `<p class="small mt-8"><strong>Ruido quitado:</strong> ${escapeHtml(w.q2)}</p>` : ''}
+          ${w.q3 ? `<p class="small mt-8"><strong>Ajuste / descanso:</strong> ${escapeHtml(w.q3)}</p>` : ''}
+        </div>`).join('');
+    }
+
+    // Export / Import / Reset
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `claridad-copia-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad descargada.');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || !parsed) throw new Error('Invalid');
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          applyTheme(state.theme);
+          renderHoy(); renderMapa(); renderJournalList(); renderAudit(); renderRitmo();
+          showToast('Copia importada correctamente.');
+        } catch (err) {
+          showToast('El archivo no es una copia válida.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    let resetConfirmStep = false;
+    document.getElementById('reset-all-btn').addEventListener('click', e => {
+      if (!resetConfirmStep) {
+        resetConfirmStep = true;
+        e.target.textContent = 'Pulsa de nuevo para confirmar';
+        setTimeout(() => {
+          resetConfirmStep = false;
+          e.target.textContent = 'Borrar todos los datos locales';
+        }, 4000);
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      applyTheme(state.theme);
+      resetConfirmStep = false;
+      e.target.textContent = 'Borrar todos los datos locales';
+      navigate('hoy');
+      showToast('Todos los datos locales han sido borrados.');
+    });
+
+    /* ==========================================================================
+       INIT
+       ========================================================================== */
+    applyTheme(state.theme);
+    renderToolFilters();
+    renderToolsGrid();
+    initJournalPrompts();
+    renderHoy();
+  </script>
+</body>
+</html>
